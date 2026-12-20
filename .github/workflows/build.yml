@@ -1,4 +1,3 @@
-
 name: Build Pairs APK
 
 on:
@@ -22,19 +21,29 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract project
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
         run: |
-          unzip -q PairsWidget-updated.zip
-          ls -la PairsWidget
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
+          echo "Using: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" --install "platform-tools"
+          "$SDKMANAGER" --install "platforms;android-34"
+          "$SDKMANAGER" --install "build-tools;34.0.0"
+
+      - name: Extract project
+        run: unzip -q PairsWidget-updated.zip
 
       - name: Build APK
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Build Android application
         working-directory: PairsWidget
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
