@@ -1,0 +1,43 @@
+
+name: Build Pairs APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'PairsWidget-updated.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract project
+        run: unzip -q PairsWidget-updated.zip
+
+      - name: Build APK
+        run: gradle -p PairsWidget :app:assembleDebug
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pairs-APK
+          path: PairsWidget/app/build/outputs/apk/debug/*.apk
